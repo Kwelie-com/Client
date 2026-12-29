@@ -1,0 +1,69 @@
+{
+    "name": "Client",
+    "version": "1.8",
+    "description": "Manages clients, requests, invoices, and statements. v1.5 declares the full set of AI actions (create/edit/delete clients, quotes/estimates/pro-forma, job cards/delivery notes, predefined items, invoices, credit notes, and quote→invoice / quote→process / process→invoice conversions). v1.6 (Phase 21) moves the Client module settings (AR parent account, default sales account, client account prefix, document-number padding, the seven document prefixes, and the four starting numbers) into the Administrator → Settings hub (the \"Client\" tab, declared via REGISTER_SETTINGS_TABS); the install-time config_dialog.php + ajax_install_handler.php are retired so Module Manager activates with the config.php defaults, and the tab is the sole editor of the module's config. Because most Client runtime reads the static copy at CONFIG_PATH . 'client/config.php' (while core_clients.php reads MODULES_PATH . 'Client/config.php'), the tab writes BOTH files on save (the retired handler relied on re-running init.php to sync the static copy; a tab save does not re-init). v1.7 (Phase 24) registers the Client's entity types (client, client_request, client_process, client_invoice, client_credit_note) into the core document-attachment system via the DOCUMENT_ENTITY_TYPES hook, so supporting files (SBD, RFQ, tax clearance, BEE/CSD, signed job cards, courier waybills) can attach to any Client record. v1.8 adds a module-owned client ledger (client_ledger): the module subscribes to the core TRANSACTION_CREATED/UPDATED/DELETED + JOURNAL_ENTRY_CREATED/UPDATED/DELETED hooks and records every transaction line on the client's AR account (denormalized, with the JE description), so the client History page shows the full ledger (including opening balances) and the ledger can later be exported/imported with the client. A one-time backfill (init.php + a 'Rebuild ledger' settings button) populates the ledger from the existing transactions table.",
+    "update": "https://kwelie.com/modules/Client/",
+    "hooks": [
+        {
+            "hook_point": "REGISTER_MODULE_ACTIONS",
+            "file": "hooks/module_actions.php",
+            "priority": 10
+        },
+        {
+            "hook_point": "JOURNAL_ENTRIES_ACTIONS_COLUMN",
+            "file": "hooks/journal_entry_actions.php"
+        },
+        {
+            "hook_point": "ACCOUNTS_ACTIONS_COLUMN",
+            "file": "hooks/account_actions.php"
+        },
+        {
+            "hook_point": "REGISTER_DASHBOARD_WIDGETS",
+            "file": "hooks/dashboard_hooks.php"
+        },
+        {
+            "hook_point": "REGISTER_SETTINGS_TABS",
+            "file": "hooks/settings_tab.php",
+            "priority": 10
+        },
+        {
+            "hook_point": "RENDER_FOOTER_SCRIPTS",
+            "file": "hooks/footer_scripts.php"
+        },
+        {
+            "hook_point": "DOCUMENT_ENTITY_TYPES",
+            "file": "hooks/register_document_entity.php",
+            "priority": 10
+        },
+        {
+            "hook_point": "TRANSACTION_CREATED",
+            "file": "hooks/ledger_events.php",
+            "priority": 20
+        },
+        {
+            "hook_point": "TRANSACTION_UPDATED",
+            "file": "hooks/ledger_events.php",
+            "priority": 20
+        },
+        {
+            "hook_point": "TRANSACTION_DELETED",
+            "file": "hooks/ledger_events.php",
+            "priority": 20
+        },
+        {
+            "hook_point": "JOURNAL_ENTRY_CREATED",
+            "file": "hooks/ledger_events.php",
+            "priority": 20
+        },
+        {
+            "hook_point": "JOURNAL_ENTRY_UPDATED",
+            "file": "hooks/ledger_events.php",
+            "priority": 20
+        },
+        {
+            "hook_point": "JOURNAL_ENTRY_DELETED",
+            "file": "hooks/ledger_events.php",
+            "priority": 20
+        }
+    ]
+}
